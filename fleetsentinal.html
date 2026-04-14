@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>FleetSentinel</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0e14;--s1:#111520;--s2:#161b27;--s3:#1c2334;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.04);
+  --accent:#00c2a8;--accent-dim:rgba(0,194,168,0.12);
+  --red:#ff4757;--red-dim:rgba(255,71,87,0.1);
+  --amber:#ffaa00;--amber-dim:rgba(255,170,0,0.1);
+  --blue:#4d9de0;--blue-dim:rgba(77,157,224,0.1);
+  --text:#c8d6e8;--muted:#4a5a72;--bright:#eef3fa;
+  --mono:'JetBrains Mono',monospace;--disp:'Syne',sans-serif;--body:'Inter',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+body{color:var(--text);font-family:var(--body);display:flex;flex-direction:column;}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");opacity:0.5;pointer-events:none;z-index:9000;}
+
+/* TOPBAR */
+.topbar{flex-shrink:0;height:52px;display:flex;align-items:center;border-bottom:1px solid var(--border);background:var(--s1);}
+.logo{display:flex;align-items:center;gap:9px;padding:0 22px;border-right:1px solid var(--border);height:100%;}
+.lm{width:28px;height:28px;border-radius:6px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.lt{font-family:var(--disp);font-weight:800;font-size:15px;color:var(--bright);}
+.ls{font-family:var(--mono);font-size:7px;letter-spacing:2px;color:var(--muted);margin-top:1px;}
+.cpills{display:flex;align-items:center;gap:2px;padding:0 14px;height:100%;border-right:1px solid var(--border);}
+.cp{font-family:var(--mono);font-size:9px;letter-spacing:1.5px;padding:5px 13px;border-radius:4px;cursor:pointer;color:var(--muted);border:1px solid transparent;transition:all 0.18s;text-transform:uppercase;}
+.cp:hover{color:var(--text);background:var(--s3);}
+.cp.on{color:var(--accent);background:var(--accent-dim);border-color:rgba(0,194,168,0.25);}
+.cp.heavy.on{color:var(--amber);background:var(--amber-dim);border-color:rgba(255,170,0,0.25);}
+.cp.car.on{color:var(--blue);background:var(--blue-dim);border-color:rgba(77,157,224,0.25);}
+.tcounts{display:flex;height:100%;}
+.tc{display:flex;align-items:center;gap:9px;padding:0 18px;border-right:1px solid var(--border);}
+.tcdot{width:7px;height:7px;border-radius:50%;}
+.tcn{font-family:var(--disp);font-weight:700;font-size:20px;line-height:1;}
+.tcl{font-family:var(--mono);font-size:7px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;}
+.tmeta{margin-left:auto;display:flex;align-items:center;gap:16px;padding:0 20px;}
+.live{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9px;color:var(--accent);letter-spacing:2px;}
+.ld{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 6px var(--accent);animation:p 2s infinite;}
+@keyframes p{0%,100%{opacity:1}50%{opacity:.3}}
+.clk{font-family:var(--mono);font-size:10px;color:var(--muted);}
+
+/* MAIN */
+.main{flex:1;display:grid;grid-template-columns:196px 1fr 252px;overflow:hidden;}
+
+/* LEFT */
+.lp{border-right:1px solid var(--border);background:var(--s1);display:flex;flex-direction:column;overflow:hidden;}
+.lsec{padding:14px 14px 12px;border-bottom:1px solid var(--border2);flex-shrink:0;}
+.sh{font-family:var(--mono);font-size:7px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:10px;}
+.hrow{display:flex;flex-direction:column;gap:4px;}
+.hp{display:flex;align-items:center;justify-content:space-between;padding:6px 9px;border-radius:4px;border-left:2px solid transparent;background:var(--s2);}
+.hp.ok{border-left-color:var(--accent);}
+.hp.wa{border-left-color:var(--amber);}
+.hp.cr{border-left-color:var(--red);}
+.hpl{font-family:var(--mono);font-size:9px;color:var(--muted);}
+.hpv{font-family:var(--disp);font-weight:700;font-size:15px;}
+.ml{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:2px;}
+.ml::-webkit-scrollbar{width:2px;}.ml::-webkit-scrollbar-thumb{background:var(--s3);}
+.mr{display:flex;align-items:center;justify-content:space-between;padding:5px 8px;border-radius:3px;cursor:pointer;transition:background 0.15s;border-left:2px solid transparent;}
+.mr:hover{background:var(--s3);}
+.mr.on{background:var(--s2);border-left-color:var(--amber);}
+.mrn{font-family:var(--mono);font-size:9px;color:var(--text);}
+.mrc{font-family:var(--disp);font-weight:700;font-size:12px;}
+
+/* CENTER */
+.cp2{display:flex;flex-direction:column;overflow:hidden;}
+.fbar{flex-shrink:0;padding:8px 16px;border-bottom:1px solid var(--border);background:var(--s1);display:flex;align-items:center;gap:5px;}
+.fb{font-family:var(--mono);font-size:9px;letter-spacing:1.5px;padding:5px 12px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all 0.15s;text-transform:uppercase;}
+.fb:hover{color:var(--text);}
+.fb.on{color:var(--bright);background:var(--s3);border-color:rgba(255,255,255,0.12);}
+.fb.cr.on{color:var(--red);background:var(--red-dim);border-color:rgba(255,71,87,0.2);}
+.fb.wa.on{color:var(--amber);background:var(--amber-dim);border-color:rgba(255,170,0,0.2);}
+.fb.pr.on{color:var(--blue);background:var(--blue-dim);border-color:rgba(77,157,224,0.2);}
+.sp{flex:1;}
+.srch{display:flex;align-items:center;gap:7px;background:var(--s2);border:1px solid var(--border);border-radius:4px;padding:5px 10px;}
+.srch input{background:transparent;border:none;outline:none;font-family:var(--mono);font-size:9px;color:var(--text);width:140px;}
+.srch input::placeholder{color:var(--muted);}
+.feed{flex:1;overflow-y:auto;padding:10px 16px;display:flex;flex-direction:column;gap:5px;}
+.feed::-webkit-scrollbar{width:3px;}.feed::-webkit-scrollbar-thumb{background:var(--s3);}
+.empty{text-align:center;padding:80px 20px;font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:2px;}
+.empty-i{font-size:28px;margin-bottom:12px;opacity:.25;}
+
+/* Alert cards */
+.ac{background:var(--s1);border:1px solid var(--border);border-radius:6px;padding:10px 13px;display:grid;grid-template-columns:68px 1fr auto;gap:0 11px;align-items:start;cursor:pointer;transition:all 0.15s;animation:fi .2s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.ac:hover{border-color:rgba(255,255,255,0.12);transform:translateX(2px);}
+.ac.CRITICAL{border-left:2px solid var(--red);}
+.ac.WARNING{border-left:2px solid var(--amber);}
+.ac.LOG{border-left:2px solid var(--blue);}
+.ac.resolved{opacity:.28;}
+.acl{display:flex;flex-direction:column;gap:4px;padding-top:1px;}
+.stag{font-family:var(--mono);font-size:8px;letter-spacing:1px;padding:2px 5px;border-radius:3px;width:fit-content;}
+.st-CRITICAL{background:var(--red-dim);color:var(--red);}
+.st-WARNING{background:var(--amber-dim);color:var(--amber);}
+.st-LOG{background:var(--blue-dim);color:var(--blue);}
+.ltag{font-family:var(--mono);font-size:7px;color:var(--muted);}
+.sbw{height:2px;background:rgba(255,255,255,0.05);border-radius:1px;overflow:hidden;margin-top:2px;}
+.sb{height:100%;border-radius:1px;transition:width .4s;}
+.acb{min-width:0;}
+.acm{font-family:var(--disp);font-weight:700;font-size:13px;color:var(--bright);margin-bottom:2px;}
+.acmsg{font-size:11px;color:var(--muted);line-height:1.45;margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.acmeta{display:flex;align-items:center;gap:9px;}
+.am{font-family:var(--mono);font-size:8px;color:var(--muted);display:flex;align-items:center;gap:3px;}
+.am b{color:var(--text);}
+.acr{display:flex;flex-direction:column;gap:5px;align-items:flex-end;flex-shrink:0;}
+.rbtn{font-family:var(--mono);font-size:8px;padding:3px 9px;border-radius:3px;border:1px solid rgba(0,194,168,0.2);background:transparent;color:var(--accent);cursor:pointer;letter-spacing:1px;transition:all .15s;}
+.rbtn:hover{background:var(--accent-dim);}
+.ago{font-family:var(--mono);font-size:8px;color:var(--muted);}
+
+/* RIGHT */
+.rp{border-left:1px solid var(--border);background:var(--s1);display:flex;flex-direction:column;overflow:hidden;}
+.rh{padding:14px 16px 12px;border-bottom:1px solid var(--border2);font-family:var(--disp);font-weight:700;font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;}
+.grow{padding:16px;border-bottom:1px solid var(--border2);display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.gbox{display:flex;flex-direction:column;align-items:center;gap:5px;}
+.glbl{font-family:var(--mono);font-size:7px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;}
+.stats-s{padding:12px 16px;border-bottom:1px solid var(--border2);}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border2);}
+.srow:last-child{border:none;}
+.srl{font-family:var(--mono);font-size:9px;color:var(--muted);}
+.srv{font-family:var(--disp);font-weight:700;font-size:14px;}
+.spark-s{padding:12px 16px;}
+.spbars{display:flex;align-items:flex-end;gap:2px;height:28px;margin-top:6px;}
+.spb{flex:1;border-radius:2px 2px 0 0;min-height:2px;transition:height .5s;}
+
+/* MODAL */
+.mov{position:fixed;inset:0;background:rgba(8,10,18,0.92);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;backdrop-filter:blur(4px);}
+.mov.open{opacity:1;pointer-events:all;}
+.modal{background:var(--s1);border:1px solid var(--s3);border-radius:8px;width:500px;max-width:94vw;max-height:85vh;overflow-y:auto;transform:translateY(12px);transition:transform .2s;box-shadow:0 32px 80px rgba(0,0,0,.8);}
+.mov.open .modal{transform:translateY(0);}
+.mh{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.mt{font-family:var(--disp);font-weight:800;font-size:15px;color:var(--bright);}
+.ms{font-family:var(--mono);font-size:9px;color:var(--muted);margin-top:2px;letter-spacing:1px;}
+.mc{background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer;}
+.mc:hover{color:var(--red);}
+.mbody{padding:16px 18px;}
+.dg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;}
+.dg2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:10px;}
+.dc{background:var(--s2);border:1px solid var(--border);border-radius:4px;padding:8px 10px;}
+.dcl{font-family:var(--mono);font-size:7px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;}
+.dcv{font-family:var(--disp);font-weight:700;font-size:17px;line-height:1;}
+.dcu{font-family:var(--mono);font-size:9px;color:var(--muted);}
+.fb2{padding:11px 13px;background:var(--s2);border:1px solid var(--border);border-radius:4px;border-left:3px solid var(--amber);font-size:12px;line-height:1.65;color:var(--muted);margin-top:2px;}
+.fb2 strong{font-family:var(--disp);font-size:11px;letter-spacing:1px;color:var(--amber);display:block;margin-bottom:6px;}
+
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-thumb{background:var(--s3);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="lm">⚡</div>
+    <div><div class="lt">FleetSentinel</div><div class="ls">PREDICTIVE SAFETY · CHENNAI</div></div>
+  </div>
+  <div class="cpills">
+    <div class="cp on" id="cp-ALL" onclick="setCls('ALL')">All · 100</div>
+    <div class="cp heavy" id="cp-HEAVY" onclick="setCls('HEAVY')">🚛 Heavy · 50</div>
+    <div class="cp car" id="cp-CAR" onclick="setCls('CAR')">🚗 Car · 30</div>
+    <div class="cp" id="cp-TWO" onclick="setCls('TWO')">🛵 Two-wheel · 20</div>
+  </div>
+  <div class="tcounts">
+    <div class="tc">
+      <div class="tcdot" style="background:var(--red);box-shadow:0 0 6px var(--red)"></div>
+      <div><div class="tcn" style="color:var(--red)" id="tc-cr">—</div><div class="tcl">CRITICAL</div></div>
+    </div>
+    <div class="tc">
+      <div class="tcdot" style="background:var(--amber)"></div>
+      <div><div class="tcn" style="color:var(--amber)" id="tc-wa">—</div><div class="tcl">WARNING</div></div>
+    </div>
+    <div class="tc">
+      <div class="tcdot" style="background:var(--muted)"></div>
+      <div><div class="tcn" id="tc-ok">—</div><div class="tcl">NOMINAL</div></div>
+    </div>
+  </div>
+  <div class="tmeta">
+    <div class="live"><div class="ld"></div>LIVE</div>
+    <div class="clk" id="clk">—</div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="lp">
+    <div class="lsec">
+      <div class="sh">Fleet Health</div>
+      <div class="hrow">
+        <div class="hp ok"><span class="hpl">Healthy</span><span class="hpv" style="color:var(--accent)" id="lp-ok">—</span></div>
+        <div class="hp wa"><span class="hpl">Warning</span><span class="hpv" style="color:var(--amber)" id="lp-wa">—</span></div>
+        <div class="hp cr"><span class="hpl">Critical</span><span class="hpv" style="color:var(--red)" id="lp-cr">—</span></div>
+      </div>
+    </div>
+    <div class="lsec" style="flex-shrink:0"><div class="sh">Alert Modules</div></div>
+    <div class="ml" id="modlist"></div>
+  </div>
+
+  <div class="cp2">
+    <div class="fbar">
+      <button class="fb cr" onclick="setSev('CRITICAL',this)">Critical</button>
+      <button class="fb wa" onclick="setSev('WARNING',this)">Warning</button>
+      <button class="fb pr" onclick="setSev('LOG',this)">Predictive</button>
+      <button class="fb" onclick="setSev('RESOLVED',this)">Resolved</button>
+      <div class="sp"></div>
+      <div class="srch">
+        <span style="color:var(--muted);font-size:12px">⌕</span>
+        <input type="text" id="srch" placeholder="Search vehicle / module..." oninput="renderFeed()">
+      </div>
+    </div>
+    <div class="feed" id="feed">
+      <div class="empty"><div class="empty-i">📡</div>INITIALIZING...</div>
+    </div>
+  </div>
+
+  <div class="rp">
+    <div class="rh">Fleet Vitals</div>
+    <div class="grow">
+      <div class="gbox">
+        <svg width="88" height="88" viewBox="0 0 88 88">
+          <circle cx="44" cy="44" r="34" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="5.5"/>
+          <circle id="g-h" cx="44" cy="44" r="34" fill="none" stroke="var(--accent)" stroke-width="5.5"
+            stroke-dasharray="213.6" stroke-dashoffset="53.4" stroke-linecap="round"
+            transform="rotate(-90 44 44)" style="transition:all .7s"/>
+          <text x="44" y="48" text-anchor="middle" font-family="Syne" font-size="15" font-weight="700" fill="#eef3fa" id="g-ht">—</text>
+        </svg>
+        <div class="glbl">Health</div>
+      </div>
+      <div class="gbox">
+        <svg width="88" height="88" viewBox="0 0 88 88">
+          <circle cx="44" cy="44" r="34" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="5.5"/>
+          <circle id="g-d" cx="44" cy="44" r="34" fill="none" stroke="var(--blue)" stroke-width="5.5"
+            stroke-dasharray="213.6" stroke-dashoffset="53.4" stroke-linecap="round"
+            transform="rotate(-90 44 44)" style="transition:all .7s"/>
+          <text x="44" y="48" text-anchor="middle" font-family="Syne" font-size="15" font-weight="700" fill="#eef3fa" id="g-dt">—</text>
+        </svg>
+        <div class="glbl">Driver</div>
+      </div>
+      <div class="gbox">
+        <svg width="88" height="88" viewBox="0 0 88 88">
+          <circle cx="44" cy="44" r="34" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="5.5"/>
+          <circle id="g-f" cx="44" cy="44" r="34" fill="none" stroke="var(--amber)" stroke-width="5.5"
+            stroke-dasharray="213.6" stroke-dashoffset="53.4" stroke-linecap="round"
+            transform="rotate(-90 44 44)" style="transition:all .7s"/>
+          <text x="44" y="48" text-anchor="middle" font-family="Syne" font-size="15" font-weight="700" fill="#eef3fa" id="g-ft">—</text>
+        </svg>
+        <div class="glbl">Fuel %</div>
+      </div>
+      <div class="gbox">
+        <svg width="88" height="88" viewBox="0 0 88 88">
+          <circle cx="44" cy="44" r="34" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="5.5"/>
+          <circle id="g-o" cx="44" cy="44" r="34" fill="none" stroke="var(--red)" stroke-width="5.5"
+            stroke-dasharray="213.6" stroke-dashoffset="53.4" stroke-linecap="round"
+            transform="rotate(-90 44 44)" style="transition:all .7s"/>
+          <text x="44" y="48" text-anchor="middle" font-family="Syne" font-size="15" font-weight="700" fill="#eef3fa" id="g-ot">—</text>
+        </svg>
+        <div class="glbl">Oil %</div>
+      </div>
+    </div>
+    <div class="stats-s">
+      <div class="sh">Live Readings</div>
+      <div class="srow"><span class="srl">Avg Engine °C</span><span class="srv" id="sr-e">—</span></div>
+      <div class="srow"><span class="srl">Overspeed</span><span class="srv" id="sr-s">—</span></div>
+      <div class="srow"><span class="srl">Active Alerts</span><span class="srv" id="sr-a">—</span></div>
+      <div class="srow"><span class="srl">Maintenance Due</span><span class="srv" id="sr-m">—</span></div>
+    </div>
+    <div class="spark-s">
+      <div class="sh">Alert Rate · last 30 ticks</div>
+      <div class="spbars" id="spbars"></div>
+    </div>
+  </div>
+</div>
+
+<div class="mov" id="mov" onclick="closeMov(event)">
+  <div class="modal">
+    <div class="mh">
+      <div><div class="mt" id="m-t">—</div><div class="ms" id="m-s">—</div></div>
+      <button class="mc" onclick="document.getElementById('mov').classList.remove('open')">✕</button>
+    </div>
+    <div class="mbody" id="m-b"></div>
+  </div>
+</div>
+
+<script>
+// ═══ DETECTION ENGINE ═══
+class W{constructor(n=20){this.b=[];this.n=n;}push(v){this.b.push(v);if(this.b.length>this.n)this.b.shift();return this;}mean(){return this.b.length?this.b.reduce((a,v)=>a+v,0)/this.b.length:0;}std(){if(this.b.length<2)return 0;const m=this.mean();return Math.sqrt(this.b.reduce((a,v)=>a+(v-m)**2,0)/this.b.length);}z(v){const s=this.std();return s>1e-9?(v-this.mean())/s:0;}slope(){const n=this.b.length;if(n<3)return 0;const mx=(n-1)/2,my=this.mean(),num=this.b.reduce((s,v,i)=>s+(i-mx)*(v-my),0),den=this.b.reduce((s,_,i)=>s+(i-mx)**2,0);return den>0?num/den:0;}get len(){return this.b.length;}}
+class G{constructor(r=5){this.r=r;this.c=0;}update(ok){ok?this.c++:this.c=Math.max(0,this.c-1);return this.c>=this.r;}}
+const sc=(b,f,cx,z=0)=>Math.min(100,Math.min(1,f/20)*40+Math.min(1,Math.abs(b))*30+(cx?20:0)+Math.min(1,Math.abs(z)/4)*10);
+const band=s=>s>=71?'CRITICAL':s>=31?'WARNING':'LOG';
+let _id=0;
+const mk=(mod,layer,score,msg,val,thr)=>({id:_id++,mod,layer,severity:band(score),score,msg,val,thr,ts:Date.now(),resolved:false});
+
+const makeEng=()=>{const w=new W(20),g=new G(5);return s=>{const t=s.coolant;w.push(t);if(t<70)return[];if(t>=105)return[mk('ENGINE TEMP','CRITICAL',sc(1,20,s.oil_t>100,w.z(t)),`Coolant ${t.toFixed(1)}°C — stop vehicle.`,t,105)];const a=[];if(w.len>=5){const sl=w.slope();if(g.update(sl>=0.3))a.push(mk('ENGINE TEMP','PREDICTIVE',sc(sl,g.c,s.oil_t>95,w.z(t)),`Temp rising ${sl.toFixed(2)}°C/frame.`,t,105));const d=t-(75+0.18*s.load+0.25*12);if(d>=3.5)a.push(mk('ENGINE TEMP','ANOMALY',sc(d/10,g.c,false,w.z(t)),`${d.toFixed(1)}°C above thermal model.`,t,78.5));}return a;};};
+const makeOil=np=>{const w=new W(20),g=new G(3);return s=>{const p=s.oil_psi,r=p/np;w.push(p);if(g.update(r<0.5))return[mk('OIL PRESSURE','CRITICAL',sc(1-r,g.c,s.coolant>100,w.z(p)),`Oil ${p.toFixed(1)} PSI = ${(r*100).toFixed(0)}% — seizure risk.`,p,np*0.5)];if(w.len>=5&&r<0.70&&w.slope()<-0.05)return[mk('OIL PRESSURE','PREDICTIVE',sc(Math.abs(w.slope())/0.5,g.c,false,w.z(p)),`Oil trending ↓ ${Math.abs(w.slope()).toFixed(3)} PSI/frame.`,p,np*0.7)];return[];};};
+const makeVib=()=>{const bw=new W(50),tw=new W(20),g=new G(3);let spk=0;return s=>{const r=s.vib;bw.push(r);tw.push(r);const z=bw.z(r);if(r>=3.0)return[mk('VIBRATION','CRITICAL',sc(1,20,z>3,z),`RMS ${r.toFixed(2)}g — bearing failure risk.`,r,3.0)];const a=[];if(tw.len>=10){const sl=tw.slope();if(g.update(sl>=0.01))a.push(mk('VIBRATION','PREDICTIVE',sc(sl/0.05,g.c,z>1.5,z),`Vibration ↑ ${sl.toFixed(4)}g/frame.`,r,1.5));}if(z>2.5){spk++;if(spk>=3)a.push(mk('VIBRATION','ANOMALY',sc(z/4,spk,false,z),`${spk} spikes Z=${z.toFixed(2)}.`,r,bw.mean()+2.5*bw.std()));}else spk=Math.max(0,spk-1);return a;};};
+const makeTyre=(nf,nr)=>{const ns={FL:nf,FR:nf,RL:nr,RR:nr},ws={FL:new W(20),FR:new W(20),RL:new W(20),RR:new W(20)},gs={FL:new G(2),FR:new G(2),RL:new G(2),RR:new G(2)};return s=>{const t={FL:s.tfl,FR:s.tfr,RL:s.trl,RR:s.trr},a=[];for(const[k,v]of Object.entries(t)){const n=ns[k];ws[k].push(v);const r=v/n;if(gs[k].update(r<0.80)){const cx=Object.entries(t).some(([k2,v2])=>k2!==k&&v2/ns[k2]<0.85);a.push(mk(`TYRE [${k}]`,r<0.60?'CRITICAL':'WARNING',sc(1-r,gs[k].c,cx,ws[k].z(v)),`${k}: ${v.toFixed(1)} PSI = ${(r*100).toFixed(0)}% of ${n} PSI.`,v,n*0.80));}}return a;};};
+const makeFuel=(fph,ms,cap)=>{let last=null;const w=new W(20),g=new G(5);return s=>{if(last===null){last=s.fuel;return[];}const d=last-s.fuel;last=s.fuel;w.push(d);const exp=(fph/3600)*Math.max(0.3,s.speed/Math.max(ms,1))*(1+s.load/100*0.3)/cap*100,ratio=d/Math.max(exp,1e-6),a=[];if(g.update(ratio>2.5&&d>0.02))a.push(mk('FUEL LEAK','ANOMALY',sc(Math.min(1,ratio/5),g.c,false,w.z(d)),`Consuming ${ratio.toFixed(1)}× faster than model.`,ratio,2.5));if(s.fuel<10)a.push(mk('LOW FUEL','WARNING',45,`Fuel at ${s.fuel.toFixed(1)}%.`,s.fuel,10));return a;};};
+const makeSpd=ms=>{const w=new W(10),g=new G(3),lim=ms*1.15;return s=>{w.push(s.speed);if(g.update(s.speed>lim))return[mk('OVERSPEED','CRITICAL',sc(Math.min(1,(s.speed-lim)/30),g.c,false,w.z(s.speed)),`${s.speed.toFixed(0)} km/h > ${lim.toFixed(0)} km/h limit.`,s.speed,lim)];return[];};};
+const makeDrv=()=>{const hw=new W(30);return s=>{const ev=Number(s.hb)+Number(s.ha)+Number(Math.abs(s.steer)>40);hw.push(ev);const avg=hw.mean();if(avg>0.6)return[mk('DRIVER BEHAVIOR','ANOMALY',sc(avg,Math.floor(avg*20),false,0),`${avg.toFixed(2)} harsh events/frame.`,avg,0.4)];return[];};};
+const makeAir=()=>{const wP=new W(20),wS=new W(20),gP=new G(3),gS=new G(3);return s=>{const a=[];for(const[l,v,w,g] of[['PRIMARY',s.air_p,wP,gP],['SECONDARY',s.air_s,wS,gS]]){w.push(v);if(g.update(v<60||(s.rpm>600&&w.slope()<-0.2&&v<90))){const cx=s.air_p<60&&s.air_s<60;a.push(mk(`AIR BRAKE [${l}]`,v<60?'CRITICAL':'ANOMALY',sc((60-Math.min(v,60))/60,g.c,cx,w.z(v)),`${l} ${v.toFixed(0)} PSI${v<60?' BELOW SAFE':' failing'}.${cx?' DUAL FAILURE!':''}`,v,60));}}return a;};};
+const makeDPF=()=>{const g=new G(2);return s=>{if(g.update(s.dpf>10&&s.exh<300))return[mk('DPF REGEN','ANOMALY',sc((s.dpf/10-1)/2,g.c,!s.scr,0),`DPF ${s.dpf.toFixed(1)} kPa, exh ${s.exh.toFixed(0)}°C.`,s.dpf,10)];return[];};};
+const makeAxle=gvwr=>{const g=new G(3);return s=>{const wt=s.susp*80*2,ov=wt-gvwr;if(g.update(ov>0))return[mk('AXLE OVERLOAD','CRITICAL',sc(Math.min(1,ov/2000),g.c,true,0),`${wt.toFixed(0)} kg > GVWR ${gvwr} kg (+${ov.toFixed(0)} kg).`,wt,gvwr)];return[];};};
+const makeTurbo=()=>{const w=new W(15),g=new G(4);return s=>{w.push(s.turbo);if(g.update(s.speed>30&&s.turbo===0))return[mk('TURBO FAILURE','ANOMALY',sc(1,g.c,s.rpm>3000,w.z(s.turbo)),`Boost=0 at ${s.speed.toFixed(0)} km/h.`,0,1)];return[];};};
+const makeBat=()=>{const h=new W(20),g=new G(3);return s=>{const v=s.bat;h.push(v);if(!s.crank)return[];if(v<=7.5)return[mk('BATTERY','CRITICAL',sc(1,20,s.alt<12,h.z(v)),`Crank ${v.toFixed(2)}V — no-start imminent.`,v,7.5)];const a=[];if(h.len>=5){const sl=h.slope();if(sl<-0.05)a.push(mk('BATTERY','PREDICTIVE',sc(Math.abs(sl)/0.2,h.len,s.alt<13.5,h.z(v)),`Crank V degrading ${Math.abs(sl).toFixed(3)}V/session.`,v,9.0));}return a;};};
+const makeMisfire=()=>{const cw=new W(20),o2w=new W(20),g=new G(1);return s=>{if(s.coolant<79||s.rpm<500)return[];cw.push(s.crank);o2w.push(s.o2);const std=cw.std(),ab=s.o2<0.2||s.o2>0.8;if(g.update(std>1.2))return[mk('MISFIRE',std>2?'CRITICAL':'ANOMALY',sc(std/10,g.c,ab,o2w.z(s.o2)),`Crank std ${std.toFixed(2)}ms. O2=${s.o2.toFixed(2)}V ${ab?'ABNORMAL':'OK'}.`,std,1.2)];return[];};};
+const makeAlign=()=>{const log=new W(50),g=new G(8);let cum=0,ss=null;return s=>{const now=performance.now()/1000;if(Math.abs(s.steer)<3)ss=ss||now;else ss=null;const str=ss?(now-ss):0;if(str>=10&&Math.abs(s.drift)>0.5){cum+=Math.abs(s.drift)*0.5;log.push(cum);if(g.update(true)){if(cum>=6)return[mk('ALIGNMENT','CRITICAL',sc(1,g.c,Math.abs(s.wfl-s.wfr)>2,log.z(cum)),`Drift ${cum.toFixed(1)}° — handling degraded.`,cum,6)];if(cum>=1&&log.len>=5)return[mk('ALIGNMENT','PREDICTIVE',sc(cum/6,g.c,false,log.z(cum)),`Drift ${log.slope().toFixed(3)}°/event → ${cum.toFixed(2)}° offset.`,cum,4)];}}else g.update(false);return[];};};
+const makeTip=()=>{const g=new G(2);let imp=false;return s=>{const l=Math.abs(s.lean),gT=Math.sqrt(s.lat_g**2+s.lon_g**2+s.vert_g**2);if(gT>3)imp=true;if(g.update(l>=70)){return[mk('TIP-OVER',imp?'CRITICAL':'ANOMALY',sc(l/90,g.c,imp,0),`Lean ${l.toFixed(1)}°. Impact: ${imp?'YES — possible crash':'no'}.`,l,70)];}if(l<20)imp=false;return[];};};
+const makeBelt=()=>{const R={1:12,2:7.5,3:5.5,4:4.2,5:3.3},rw=new W(10),ww=new W(10),g=new G(5);return s=>{rw.push(s.rpm);ww.push(s.whr);if(s.whr<5||s.rpm<500)return[];const r=s.rpm/s.whr,best=Object.keys(R).reduce((b,k)=>Math.abs(R[k]-r)<Math.abs(R[b]-r)?k:b,'1'),dev=Math.abs(r-R[best])/R[best],flat=rw.slope()>50&&ww.slope()<1;if(g.update(dev>0.15||flat))return[mk('BELT/CHAIN SLIP','ANOMALY',sc(dev/0.5,g.c,flat,0),`Gear ${best}: ratio ${r.toFixed(1)} vs ${R[best]} (${(dev*100).toFixed(0)}% dev).`,dev,0.15)];return[];};};
+const makeBrakeW=()=>{let log=[],base=null;const g=new G(3);return s=>{if(!s.bon||s.decel<0.1)return[];const eff=s.bdur>0.1?s.decel/s.bdur:null;if(!eff)return[];log.push(eff);if(log.length<5)return[];if(base===null)base=log.slice(0,5).reduce((a,v)=>a+v,0)/5;const drop=(base-eff)/base;if(g.update(drop>=0.25))return[mk('BRAKE WEAR','PREDICTIVE',sc(drop,g.c,false,0),`Efficiency ↓ ${(drop*100).toFixed(0)}% from baseline.`,eff,base*0.75)];return[];};};
+
+// ═══ PROFILES ═══
+const P={
+  SCOOTY:{cls:'TWO',oil:35,tf:30,tr:28,ms:60, fph:10, cap:5,   gvwr:0,    turbo:false},
+  BIKE:  {cls:'TWO',oil:40,tf:32,tr:30,ms:120,fph:18, cap:15,  gvwr:0,    turbo:false},
+  CAR:   {cls:'CAR',oil:55,tf:32,tr:32,ms:140,fph:60, cap:50,  gvwr:0,    turbo:false},
+  PICKUP:{cls:'CAR',oil:60,tf:35,tr:38,ms:130,fph:80, cap:80,  gvwr:0,    turbo:true},
+  VAN:   {cls:'HEAVY',oil:60,tf:38,tr:42,ms:120,fph:90,cap:80, gvwr:5000, turbo:true},
+  TRUCK: {cls:'HEAVY',oil:65,tf:100,tr:110,ms:100,fph:120,cap:300,gvwr:18000,turbo:true},
+  BUS:   {cls:'HEAVY',oil:68,tf:100,tr:110,ms:90,fph:150,cap:250,gvwr:16000,turbo:true},
+};
+const COUNTS={SCOOTY:10,BIKE:10,CAR:20,PICKUP:10,VAN:15,TRUCK:20,BUS:15};
+const rv=(a,b)=>a+Math.random()*(b-a);
+const gn=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+const CC={HEAVY:'var(--amber)',CAR:'var(--blue)',TWO:'var(--accent)'};
+
+const fleet=[];
+for(const[type,count] of Object.entries(COUNTS)){
+  const p=P[type];
+  for(let i=1;i<=count;i++){
+    const id=`${type}-${String(i).padStart(3,'0')}`;
+    const fc=Math.random();
+    const v={
+      id,type,cls:p.cls,p,
+      speed:rv(10,p.ms*0.65),rpm:rv(800,3000),
+      coolant:rv(78,94),oil_t:rv(76,90),
+      oil_psi:p.oil*(fc<0.12?rv(0.3,0.55):rv(0.82,1.08)),
+      tfl:p.tf*rv(0.87,1.02),tfr:p.tf*rv(0.87,1.02),
+      trl:p.tr*rv(0.87,1.02),trr:p.tr*rv(0.87,1.02),
+      fuel:rv(30,92),load:rv(20,80),
+      bat:fc<0.14?rv(8.2,9.9):rv(12,13.8),alt:rv(13.4,14.6),
+      vib:rv(0.05,0.45),
+      crank:fc<0.1?50+gn()*2.5:50+gn()*0.3,
+      o2:fc<0.1?rv(0.12,0.88):rv(0.38,0.52),
+      air_p:p.cls==='HEAVY'?(fc<0.14?rv(20,58):rv(106,128)):120,
+      air_s:p.cls==='HEAVY'?(fc<0.10?rv(25,65):rv(106,128)):120,
+      dpf:fc<0.17?rv(10,19):rv(3,7),exh:fc<0.17?rv(180,290):rv(380,450),scr:fc>=0.17,
+      susp:fc<0.10?rv(110,145):rv(60,105),
+      turbo:p.turbo?(fc<0.08?0:rv(7,17)):0,
+      lean:0,lat_g:0,lon_g:0,vert_g:1,whr:rv(10,90),
+      drift:rv(0,1.5),wfl:60,wfr:60,steer:rv(-20,20),
+      hb:false,ha:false,crank_ev:false,
+      bon:false,decel:0,bdur:0,
+      health:fc<0.2?rv(30,65):rv(68,95),
+      driver:rv(70,95),
+      mode:'CITY',mt:rv(30,90),tgt:0,status:'ok',dets:[],
+    };
+    v.tgt=v.mode==='HIGHWAY'?p.ms*0.8:p.ms*0.3;
+    const dets=[makeEng(),makeOil(p.oil),makeVib(),makeTyre(p.tf,p.tr),makeFuel(p.fph,p.ms,p.cap),makeSpd(p.ms),makeDrv()];
+    if(p.cls==='HEAVY'){dets.push(makeAir(),makeDPF());if(p.gvwr)dets.push(makeAxle(p.gvwr));if(p.turbo)dets.push(makeTurbo());}
+    if(p.cls==='CAR')dets.push(makeBat(),makeMisfire(),makeAlign());
+    if(p.cls==='TWO')dets.push(makeTip(),makeBelt(),makeBrakeW());
+    v.dets=dets;fleet.push(v);
+  }
+}
+
+function snap(v){return{coolant:v.coolant,oil_t:v.oil_t,oil_psi:v.oil_psi,vib:v.vib,tfl:v.tfl,tfr:v.tfr,trl:v.trl,trr:v.trr,fuel:v.fuel,speed:v.speed,rpm:v.rpm,load:v.load,bat:v.bat,alt:v.alt,crank:v.crank_ev,crank_ms:v.crank,o2:v.o2,air_p:v.air_p,air_s:v.air_s,dpf:v.dpf,exh:v.exh,scr:v.scr,susp:v.susp,turbo:v.turbo,lean:v.lean,lat_g:v.lat_g,lon_g:0,vert_g:v.vert_g,whr:v.whr,drift:v.drift,wfl:v.wfl,wfr:v.wfr,steer:v.steer,hb:v.hb,ha:v.ha,bon:v.bon,decel:v.decel,bdur:v.bdur};}
+
+function step(v){
+  const p=v.p;v.mt--;
+  if(v.mt<=0){v.mode=['CITY','HIGHWAY','IDLE','BRAKING'][Math.floor(Math.random()*4)];v.mt=rv(30,90);v.tgt={CITY:p.ms*0.3,HIGHWAY:p.ms*0.8,IDLE:0,BRAKING:0}[v.mode];}
+  const d=v.tgt-v.speed;v.speed=Math.max(0,v.speed+Math.sign(d)*Math.min(Math.abs(d),v.mode==='BRAKING'?5:2)+gn()*0.5);
+  v.rpm=Math.max(700,800+(v.speed/p.ms)*2800+gn()*100);
+  const tgt=35+v.load*0.18+v.speed*0.25+(v.load/100)*8;
+  v.coolant+=(tgt-v.coolant)*0.03+gn()*0.15;v.oil_t=v.coolant*0.95+gn()*0.2;
+  v.oil_psi=Math.max(0,v.oil_psi+(gn()*0.25)-0.007);
+  ['tfl','tfr','trl','trr'].forEach(k=>v[k]=Math.max(0,v[k]-0.001-Math.random()*0.002));
+  v.fuel=Math.max(0,v.fuel-(p.fph/3600)*Math.max(0.3,v.speed/Math.max(p.ms,1))*(1+v.load/100*0.3)/p.cap*100);
+  v.vib=Math.max(0,Math.min(8,v.vib+gn()*0.025));
+  v.crank_ev=v.speed===0&&Math.random()<0.06;
+  v.bat=v.bat<10.5?Math.max(6,v.bat+(gn()*0.08)-0.015):Math.min(14.8,v.bat+gn()*0.04);
+  v.crank=50+gn()*(v.crank>51?1.2:0.25);v.o2=Math.max(0.05,Math.min(0.95,v.o2+gn()*0.015));
+  if(p.cls==='HEAVY'){v.air_p=v.air_p<60?Math.max(5,v.air_p+gn()*0.4-0.05):Math.min(130,v.air_p+gn()*0.25);v.air_s=v.air_s<60?Math.max(5,v.air_s+gn()*0.4-0.05):Math.min(130,v.air_s+gn()*0.25);v.dpf=v.dpf>10?Math.min(22,v.dpf+gn()*0.08):Math.max(2,v.dpf+gn()*0.04);v.turbo=p.turbo?(v.turbo===0&&v.speed>30?0:Math.max(0,v.turbo+gn()*0.3)):0;}
+  if(p.cls==='TWO'){v.lean=Math.max(0,v.lean+gn()*2);v.lat_g=v.mode==='BRAKING'?rv(0.1,0.6):rv(0,0.2);v.vert_g=v.mode==='BRAKING'?rv(0.5,0.9):1.0;v.whr=v.speed;}
+  v.hb=v.mode==='BRAKING'&&Math.random()<0.28;v.ha=v.mode==='HIGHWAY'&&Math.random()<0.08;
+  v.steer=Math.max(-70,Math.min(70,v.steer+gn()*4));v.drift=Math.max(0,v.drift+gn()*0.04);v.wfl=v.speed+gn()*0.4;v.wfr=v.speed+gn()*0.5;
+  v.bon=v.mode==='BRAKING';v.decel=v.bon?rv(2,8):0;v.bdur=v.bon?1+rv(0,2):0;
+  v.health=Math.max(10,Math.min(100,v.health+gn()*0.4-0.015));v.driver=Math.max(10,Math.min(100,v.driver+gn()*0.3-0.01));
+}
+
+// ═══ STATE ═══
+let alerts=[];
+const spData=new Array(30).fill(0);
+let curCls='ALL',curSev=null,curMod=null;
+
+function detect(){
+  const sample=[...fleet].sort(()=>Math.random()-0.5).slice(0,10);
+  let nc=0;
+  for(const v of sample){
+    step(v);
+    const s=snap(v);
+    const na=v.dets.flatMap(d=>d(s)).slice(0,2).map(a=>({...a,vid:v.id,vtype:v.type,vcls:v.cls}));
+    for(const a of na){alerts.unshift(a);nc++;}
+    const ac=alerts.filter(a=>a.vid===v.id&&!a.resolved);
+    v.status=ac.some(a=>a.severity==='CRITICAL')?'crit':ac.some(a=>a.severity==='WARNING')?'warn':'ok';
+  }
+  if(alerts.length>350)alerts=alerts.slice(0,350);
+  spData.shift();spData.push(nc);
+  renderAll();
+}
+
+function setCls(c){
+  curCls=c;
+  document.querySelectorAll('.cp').forEach(e=>e.classList.remove('on'));
+  const el=document.getElementById(`cp-${c}`);if(el)el.classList.add('on');
+  renderAll();
+}
+function setSev(s,btn){
+  curSev=s;
+  document.querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderFeed();
+}
+function setMod(m,row){
+  curMod=curMod===m?null:m;
+  document.querySelectorAll('.mr').forEach(r=>r.classList.remove('on'));
+  if(curMod)row.classList.add('on');
+  renderFeed();
+}
+
+function vis(){return fleet.filter(v=>curCls==='ALL'||v.cls===curCls);}
+function visIds(){return new Set(vis().map(v=>v.id));}
+
+function filtered(){
+  if(curSev===null)return null;
+  const q=(document.getElementById('srch')?.value||'').toLowerCase();
+  const ids=visIds();
+  return alerts.filter(a=>{
+    if(!ids.has(a.vid))return false;
+    if(curSev==='RESOLVED'){if(!a.resolved)return false;}
+    else{if(a.severity!==curSev||a.resolved)return false;}
+    if(curMod&&a.mod!==curMod)return false;
+    if(q&&!a.vid.toLowerCase().includes(q)&&!a.vtype.toLowerCase().includes(q)&&!a.mod.toLowerCase().includes(q))return false;
+    return true;
+  });
+}
+
+const sCol=s=>s>=71?'var(--red)':s>=31?'var(--amber)':'var(--blue)';
+const ago=ts=>{const d=Math.floor((Date.now()-ts)/1000);return d<60?`${d}s`:d<3600?`${Math.floor(d/60)}m`:`${Math.floor(d/3600)}h`;};
+
+function renderFeed(){
+  const feed=document.getElementById('feed');
+  const list=filtered();
+  if(list===null){feed.innerHTML='<div class="empty"><div class="empty-i">☰</div>Select a category above to view alerts</div>';return;}
+  if(!list.length){feed.innerHTML='<div class="empty"><div class="empty-i">✓</div>No alerts in this category</div>';return;}
+  feed.innerHTML=list.map(a=>`
+    <div class="ac ${a.severity} ${a.resolved?'resolved':''}" onclick="openModal(${a.id})">
+      <div class="acl">
+        <span class="stag st-${a.severity}">${a.severity}</span>
+        <span class="ltag">${a.layer}</span>
+        <div class="sbw"><div class="sb" style="width:${a.score}%;background:${sCol(a.score)}"></div></div>
+      </div>
+      <div class="acb">
+        <div class="acm">${a.mod}</div>
+        <div class="acmsg">${a.msg}</div>
+        <div class="acmeta">
+          <div class="am" style="color:${CC[a.vcls]||'var(--text)'}">● <b>${a.vid}</b></div>
+          <div class="am"><b>${a.vtype}</b></div>
+          <div class="am">val <b>${typeof a.val==='number'?a.val.toFixed(2):a.val}</b></div>
+        </div>
+      </div>
+      <div class="acr">
+        ${!a.resolved?`<button class="rbtn" onclick="resolve(event,${a.id})">resolve</button>`:`<span style="font-family:var(--mono);font-size:8px;color:var(--accent)">✓</span>`}
+        <span class="ago">${ago(a.ts)} ago</span>
+      </div>
+    </div>`).join('');
+}
+
+const ALL_MODS=['ENGINE TEMP','OIL PRESSURE','VIBRATION','TYRE [FL]','TYRE [FR]','TYRE [RL]','TYRE [RR]','FUEL LEAK','LOW FUEL','OVERSPEED','DRIVER BEHAVIOR','AIR BRAKE [PRIMARY]','AIR BRAKE [SECONDARY]','DPF REGEN','AXLE OVERLOAD','TURBO FAILURE','BATTERY','MISFIRE','ALIGNMENT','TIP-OVER','BELT/CHAIN SLIP','BRAKE WEAR'];
+const CRIT_MODS=new Set(['ENGINE TEMP','OIL PRESSURE','AIR BRAKE [PRIMARY]','AIR BRAKE [SECONDARY]','AXLE OVERLOAD','TIP-OVER','OVERSPEED','BATTERY','MISFIRE']);
+
+function renderMods(){
+  const ids=visIds();
+  const cnt={};for(const a of alerts){if(!a.resolved&&ids.has(a.vid))cnt[a.mod]=(cnt[a.mod]||0)+1;}
+  const active=ALL_MODS.filter(m=>cnt[m]);
+  document.getElementById('modlist').innerHTML=active.map(m=>`
+    <div class="mr ${curMod===m?'on':''}" onclick="setMod('${m}',this)">
+      <span class="mrn">${m}</span>
+      <span class="mrc" style="color:${CRIT_MODS.has(m)?'var(--red)':'var(--amber)'}">${cnt[m]}</span>
+    </div>`).join('')||`<div style="font-family:var(--mono);font-size:9px;color:var(--muted);padding:10px 6px;text-align:center">No active alerts</div>`;
+}
+
+function setGauge(id,tid,val,max,col){
+  const c=213.6,off=c-(Math.min(val,max)/max)*c;
+  const el=document.getElementById(id);if(!el)return;
+  el.style.strokeDashoffset=off;el.style.stroke=col;
+  document.getElementById(tid).textContent=Math.round(val);
+}
+
+function renderRight(){
+  const vv=vis();if(!vv.length)return;
+  const avgH=vv.reduce((s,v)=>s+v.health,0)/vv.length;
+  const avgD=vv.reduce((s,v)=>s+v.driver,0)/vv.length;
+  const avgF=vv.reduce((s,v)=>s+v.fuel,0)/vv.length;
+  const avgO=vv.reduce((s,v)=>s+v.oil_psi/v.p.oil*100,0)/vv.length;
+  setGauge('g-h','g-ht',avgH,100,avgH>70?'var(--accent)':avgH>40?'var(--amber)':'var(--red)');
+  setGauge('g-d','g-dt',avgD,100,'var(--blue)');
+  setGauge('g-f','g-ft',avgF,100,avgF>20?'var(--amber)':'var(--red)');
+  setGauge('g-o','g-ot',avgO,100,avgO>70?'var(--accent)':'var(--red)');
+
+  const ids=visIds();
+  const activeA=alerts.filter(a=>!a.resolved&&ids.has(a.vid));
+  const avgE=vv.reduce((s,v)=>s+v.coolant,0)/vv.length;
+  const os=vv.filter(v=>v.speed>v.p.ms*1.15).length;
+  const maint=vv.filter(v=>v.health<40).length;
+  const ee=document.getElementById('sr-e');ee.textContent=avgE.toFixed(1)+'°';ee.style.color=avgE>100?'var(--red)':avgE>85?'var(--amber)':'var(--text)';
+  const se=document.getElementById('sr-s');se.textContent=os;se.style.color=os>0?'var(--red)':'var(--text)';
+  document.getElementById('sr-a').textContent=activeA.length;
+  const me=document.getElementById('sr-m');me.textContent=maint;me.style.color=maint>0?'var(--amber)':'var(--text)';
+
+  const maxV=Math.max(...spData,1);
+  document.getElementById('spbars').innerHTML=spData.map((v,i)=>{
+    const h=Math.max(2,Math.round((v/maxV)*28));
+    const op=(0.2+0.8*(i/spData.length)).toFixed(2);
+    return`<div class="spb" style="height:${h}px;background:var(--accent);opacity:${op}"></div>`;
+  }).join('');
+}
+
+function renderTop(){
+  const vv=vis();
+  const cr=vv.filter(v=>v.status==='crit').length;
+  const wa=vv.filter(v=>v.status==='warn').length;
+  const ok=vv.filter(v=>v.status==='ok').length;
+  document.getElementById('tc-cr').textContent=cr;
+  document.getElementById('tc-wa').textContent=wa;
+  document.getElementById('tc-ok').textContent=ok;
+  document.getElementById('lp-cr').textContent=cr;
+  document.getElementById('lp-wa').textContent=wa;
+  document.getElementById('lp-ok').textContent=ok;
+}
+
+function renderAll(){renderFeed();renderMods();renderRight();renderTop();}
+
+// ═══ MODAL ═══
+const FDESC={
+  'ENGINE TEMP':'Coolant temperature exceeding safe range. Possible cooling system failure or thermostat fault. Continued operation risks seizure.',
+  'OIL PRESSURE':'Oil pressure critically low. Stop vehicle immediately — probable pump failure, low level, or internal leak.',
+  'VIBRATION':'Sustained high vibration. Probable bearing failure, wheel imbalance, or loose mounting.',
+  'FUEL LEAK':'Consumption significantly exceeds model prediction — possible injector fault or fuel line leak.',
+  'LOW FUEL':'Fuel below 10% — refuel before route completion is compromised.',
+  'OVERSPEED':'Vehicle exceeds 115% of safe max speed. Driver intervention required.',
+  'DRIVER BEHAVIOR':'Persistent aggressive driving. Fleet coaching and intervention recommended.',
+  'AIR BRAKE [PRIMARY]':'Primary air circuit below 60 PSI — braking distance severely degraded. Do not operate.',
+  'AIR BRAKE [SECONDARY]':'Secondary air circuit compromised. Safety redundancy lost. Immediate service.',
+  'DPF REGEN':'DPF clogging with low exhaust temp — forced active regen required.',
+  'AXLE OVERLOAD':'Estimated weight exceeds GVWR. Redistribute cargo immediately.',
+  'TURBO FAILURE':'Zero boost at operating speed — probable turbo failure. Expect power loss.',
+  'BATTERY':'Crank voltage critically degraded. No-start imminent.',
+  'MISFIRE':'Crankshaft interval irregularity with O2 corroboration. Misfiring cylinder — catalyst damage risk.',
+  'ALIGNMENT':'Cumulative lateral drift — alignment offset causing tyre wear and fuel efficiency loss.',
+  'TIP-OVER':'Lean angle past critical threshold (70°). If impact detected, crash event is likely.',
+  'BELT/CHAIN SLIP':'Drive chain slipping — RPM rising while wheel speed is flat. Drivetrain failure risk.',
+  'BRAKE WEAR':'Braking efficiency down >25% from baseline. Brake pad replacement needed.',
+};
+['TYRE [FL]','TYRE [FR]','TYRE [RL]','TYRE [RR]'].forEach(t=>{FDESC[t]=`Tyre ${t.slice(6,8)} pressure below safe threshold. Risk of blowout — inflate or inspect immediately.`;});
+
+function openModal(id){
+  const a=alerts.find(x=>x.id===id);if(!a)return;
+  const v=fleet.find(x=>x.id===a.vid);
+  const col=sCol(a.score);
+  document.getElementById('m-t').textContent=a.mod;
+  document.getElementById('m-s').textContent=`${a.vid}  ·  ${a.vtype}  ·  ${a.layer}`;
+  let ctx='';
+  if(v)ctx=`<div class="dg2">
+    <div class="dc"><div class="dcl">Coolant °C</div><div class="dcv" style="color:${v.coolant>100?'var(--red)':'var(--text)'}">${v.coolant.toFixed(1)}</div></div>
+    <div class="dc"><div class="dcl">Oil PSI</div><div class="dcv" style="color:${v.oil_psi<v.p.oil*0.5?'var(--red)':'var(--text)'}">${v.oil_psi.toFixed(1)}</div></div>
+    <div class="dc"><div class="dcl">Fuel %</div><div class="dcv" style="color:${v.fuel<10?'var(--amber)':'var(--text)'}">${v.fuel.toFixed(1)}</div></div>
+    <div class="dc"><div class="dcl">Speed km/h</div><div class="dcv">${v.speed.toFixed(1)}</div></div>
+  </div>`;
+  document.getElementById('m-b').innerHTML=`
+    <div class="dg3">
+      <div class="dc"><div class="dcl">Reading</div><div class="dcv" style="color:${col}">${typeof a.val==='number'?a.val.toFixed(2):a.val}</div></div>
+      <div class="dc"><div class="dcl">Threshold</div><div class="dcv" style="color:var(--muted)">${typeof a.thr==='number'?a.thr.toFixed(1):a.thr}</div></div>
+      <div class="dc"><div class="dcl">Score</div><div class="dcv" style="color:${col}">${a.score.toFixed(0)}<span class="dcu">/100</span></div></div>
+    </div>
+    ${ctx}
+    <div class="fb2"><strong>FAULT ANALYSIS</strong>${FDESC[a.mod]||'Anomaly detected — review sensor data for the affected system.'}</div>
+    <div style="margin-top:12px;display:flex;justify-content:flex-end">
+      ${!a.resolved?`<button class="rbtn" style="padding:5px 14px;font-size:9px" onclick="resolve(event,${a.id});document.getElementById('mov').classList.remove('open');renderAll()">✓ Mark Resolved</button>`:'<span style="font-family:var(--mono);font-size:9px;color:var(--accent)">✓ Resolved</span>'}
+    </div>`;
+  document.getElementById('mov').classList.add('open');
+}
+function closeMov(e){if(e.target===document.getElementById('mov'))document.getElementById('mov').classList.remove('open');}
+function resolve(e,id){
+  e.stopPropagation();
+  const a=alerts.find(x=>x.id===id);if(!a)return;
+  a.resolved=true;
+  fleet.forEach(v=>{const ac=alerts.filter(x=>x.vid===v.id&&!x.resolved);v.status=ac.some(x=>x.severity==='CRITICAL')?'crit':ac.some(x=>x.severity==='WARNING')?'warn':'ok';});
+  renderAll();
+}
+
+// ═══ SEED ═══
+[[2,'coolant',112],[5,'oil_psi',14],[8,'health',25],[11,'fuel',5],[15,'tfl',52],[18,'vib',3.9],[22,'air_p',32],[25,'dpf',14],[30,'bat',8.1],[33,'coolant',109],[40,'health',22],[44,'trr',45],[55,'lean',74],[65,'oil_psi',20],[70,'dpf',12]].forEach(([i,k,val])=>{if(fleet[i])fleet[i][k]=val;});
+for(const v of fleet){
+  for(let i=0;i<4;i++)step(v);
+  const s=snap(v);
+  const na=v.dets.flatMap(d=>d(s)).map(a=>({...a,vid:v.id,vtype:v.type,vcls:v.cls,ts:Date.now()-Math.random()*900000}));
+  for(const a of na)alerts.push(a);
+  const ac=alerts.filter(x=>x.vid===v.id&&!x.resolved);v.status=ac.some(x=>x.severity==='CRITICAL')?'crit':ac.some(x=>x.severity==='WARNING')?'warn':'ok';
+}
+alerts.sort((a,b)=>b.ts-a.ts);
+
+renderAll();
+setInterval(()=>{document.getElementById('clk').textContent=new Date().toLocaleTimeString('en-IN',{hour12:false})+' IST';},1000);
+setInterval(detect,3500);
+
+// ═══════════════════════════════════════════════════════════
+// LIVE API POLLING — connects to server.py at localhost:8000
+// Polls /api/alerts every 3s and merges real alerts into the
+// existing alerts array so both live + internal data show up.
+// ═══════════════════════════════════════════════════════════
+const API_BASE    = 'http://localhost:8000';
+const seenIds     = new Set();  // track already-ingested alerts by composite key
+let   apiAlertsId = 0;          // incremental id for API-sourced alerts
+
+// Map detector class names → frontend display module names
+const MOD_MAP = {
+  'EngineTempDetector':    'ENGINE TEMP',
+  'OilPressureDetector':   'OIL PRESSURE',
+  'VibrationDetector':     'VIBRATION',
+  'TyrePressureDetector':  'TYRE [FL]',
+  'BatteryDetector':       'BATTERY',
+  'AirBrakeDetector':      'AIR BRAKE [PRIMARY]',
+  'AxleOverloadDetector':  'AXLE OVERLOAD',
+  'BeltChainSlipDetector': 'BELT/CHAIN SLIP',
+  'BrakeWearDetector':     'BRAKE WEAR',
+  'TurboDetector':         'TURBO FAILURE',
+  'OverspeedDetector':     'OVERSPEED',
+  'DriverBehaviorDetector':'DRIVER BEHAVIOR',
+  'FuelLeakDetector':      'FUEL LEAK',
+  'AlignmentDetector':     'ALIGNMENT',
+};
+
+// Map vehicle type → fleet class (for colour coding)
+const CLS_MAP = {
+  TRUCK:'HEAVY', BUS:'HEAVY',
+  SCOOTY:'TWO',  BIKE:'TWO',
+  CAR:'CAR',     PICKUP:'CAR', VAN:'CAR',
+};
+
+// Strip emoji prefixes from severity/layer enum values
+// e.g. "🚨 CRITICAL" → "CRITICAL",  "⚠️  WARNING" → "WARNING"
+function cleanLabel(s){ return (s||'').replace(/^[\p{Emoji}\s]+/u,'').trim(); }
+
+// Convert one server alert object → frontend alert object
+function apiToLocal(a){
+  const sev = cleanLabel(a.severity);   // "CRITICAL" | "WARNING" | "LOG"
+  const lay = cleanLabel(a.layer);      // "CRITICAL" | "ANOMALY" | "PREDICTIVE"
+  const vtype = (a.vehicle_type||'CAR').toUpperCase();
+  return {
+    id:       -(++apiAlertsId),          // negative so no clash with internal ids
+    severity: sev,
+    layer:    lay,
+    score:    typeof a.score === 'number' ? a.score : 50,
+    mod:      MOD_MAP[a.module] || a.module || 'FAULT',
+    msg:      a.message || a.active_fault || 'Fault detected',
+    vid:      a.vehicle_id  || 'UNKNOWN',
+    vtype:    vtype,
+    vcls:     CLS_MAP[vtype] || 'CAR',
+    val:      typeof a.value === 'number' ? a.value : 0,
+    ts:       a.timestamp ? new Date(a.timestamp).getTime() : Date.now(),
+    resolved: false,
+  };
+}
+
+// Show a small live indicator when API is reachable
+function setApiStatus(ok){
+  let el = document.getElementById('api-status');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'api-status';
+    el.style.cssText = 'font-family:var(--mono);font-size:8px;letter-spacing:1.5px;padding:3px 10px;border-radius:2px;margin-left:8px;';
+    const topRight = document.querySelector('.top-right');
+    if(topRight) topRight.prepend(el);
+  }
+  el.textContent = ok ? '⬤ LIVE API' : '⬤ INTERNAL';
+  el.style.color  = ok ? 'var(--teal)' : 'var(--dim)';
+}
+
+async function pollAlerts(){
+  try{
+    const res  = await fetch(`${API_BASE}/api/alerts?limit=100`, {signal: AbortSignal.timeout(2500)});
+    if(!res.ok) throw new Error('bad status');
+    const data = await res.json();
+    let added  = 0;
+
+    for(const a of data){
+      // Deduplicate: key = vehicle + module + timestamp string
+      const key = `${a.vehicle_id}|${a.module}|${a.timestamp}`;
+      if(seenIds.has(key)) continue;
+      seenIds.add(key);
+      const local = apiToLocal(a);
+      alerts.unshift(local);
+      added++;
+      // Update vehicle status dot if this vehicle exists in the internal fleet
+      const v = fleet.find(f=>f.id===a.vehicle_id);
+      if(v){
+        const ac = alerts.filter(x=>x.vid===v.id&&!x.resolved);
+        v.status = ac.some(x=>x.severity==='CRITICAL')?'crit':ac.some(x=>x.severity==='WARNING')?'warn':'ok';
+      }
+    }
+
+    if(alerts.length>600) alerts=alerts.slice(0,600);
+    if(added>0) renderAll();
+    setApiStatus(true);
+  } catch(e){
+    setApiStatus(false);  // server not running — silent fallback to internal data
+  }
+}
+
+// Poll immediately + every 3 seconds
+pollAlerts();
+setInterval(pollAlerts, 3000);
+</script>
+</body>
+</html>
